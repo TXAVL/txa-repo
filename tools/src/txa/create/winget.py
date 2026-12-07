@@ -220,10 +220,16 @@ def query_winget_package(package_id: str, arches: tuple[str, ...] = ("x64", "arm
             inst_type = str(inst.get("Installer Type", "exe")).lower()
             # If the default installer is msix/appx, or a ZIP that only wraps an installer (TeamViewer's
             # Update_msi_*.zip), try the traditional Win32 installer types first
-            if inst_type in ("msix", "appx", "msstore", "zip"):
+            # (winget names such a ZIP after what is inside, e.g. "wix (zip)", so look at the URL too)
+            def _is_zip(found: dict[str, Any]) -> bool:
+                return str(found.get("Installer Url") or "").split("?")[0].lower().endswith(".zip")
+
+            if inst_type in ("msix", "appx", "msstore", "zip") or _is_zip(inst):
                 for alt_type in ("nullsoft", "inno", "wix", "msi", "exe", "burn", "zip", "portable"):
                     alt_parsed = _fetch_one(arch, alt_type)
                     if alt_parsed and isinstance(alt_parsed.get("Installer"), dict):
+                        if alt_type not in ("zip", "portable") and _is_zip(alt_parsed["Installer"]):
+                            continue  # the same installer-in-a-ZIP matched its nested type
                         inst = alt_parsed["Installer"]
                         inst_type = str(inst.get("Installer Type", alt_type)).lower()
                         break
