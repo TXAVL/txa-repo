@@ -3,7 +3,7 @@ txa: 1
 kind: core
 package:
   id: TXAVL.Codex
-  version: 0.163.0
+  version: 0.177.1
   channel: stable
   alias: codex
 locale:
