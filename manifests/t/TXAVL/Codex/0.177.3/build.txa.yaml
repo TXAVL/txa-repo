@@ -1,7 +1,7 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/TXAVL/txa-repo/main/tools/src/txa/schemas/build.schema.json
 txa: 1
 kind: build
-ref: TXAVL.Codex@0.164.0
+ref: TXAVL.Codex@0.177.3
 platform:
   os: windows
   min_build: 10.0.17763
@@ -10,9 +10,9 @@ targets:
   - arch: x64
     engine: portable
     source:
-      url: https://github.com/openai/codex/releases/download/rust-v0.164.0/codex-x86_64-pc-windows-msvc.exe.zip
-      sha256: 349827EF53A06A27C7AD9F93AD97A5AC019B0975ED7AB669F73BB0DECCD7B4FA
-      size: 172623445
+      url: https://github.com/openai/codex/releases/download/rust-v0.177.3/codex-x86_64-pc-windows-msvc.exe.zip
+      sha256: B1719F2D356F3202C5C75BC28A8D1A94862B1E7169E5705B8B4891F3A8CF5ACA
+      size: 200380929
     portable:
       path:
         - .
