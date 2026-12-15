@@ -19,4 +19,4 @@ targets:
       progress: /SILENT /SUPPRESSMSGBOXES /NORESTART /SP-
     shortcut:
       name: LocalSend
-      exe: '%LOCALAPPDATA%\Programs\LocalSend\localsend_app.exe'
+      exe: '%ProgramFiles%\LocalSend\localsend_app.exe'

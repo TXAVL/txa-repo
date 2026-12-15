@@ -11,8 +11,8 @@ targets:
     engine: nsis
     source:
       url: https://github.com/TXAVL/T-Drop/releases/download/v0.3.7/T-Drop-Setup-0.3.7.exe
-      sha256: 8EA334B0977B18E3E72337706067A2184439CC20B813F791917E6C33CA6BAF68
-      size: 158361255
+      sha256: 928A531EB7B081A04DFE69897423C432A232DA3B611A9F8642EB3605C24E3989
+      size: 158425222
     switches:
       silent: /S
       progress: /S

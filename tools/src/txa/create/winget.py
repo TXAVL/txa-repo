@@ -947,6 +947,14 @@ def carry_over_curated(draft, bundle) -> None:
             continue
         if old.get("shortcut") and not target.shortcut:
             target.shortcut = dict(old["shortcut"])
+            exe = str(target.shortcut.get("exe") or "")
+            # a per-user install lives under %LOCALAPPDATA%\Programs, a machine-wide one under %ProgramFiles%:
+            # follow the scope instead of carrying a path that no longer exists (LocalSend 1.19.0 moved)
+            user_root, machine_root = "%LOCALAPPDATA%\\Programs\\", "%ProgramFiles%\\"
+            if draft.scope == "machine" and exe.lower().startswith(user_root.lower()):
+                target.shortcut["exe"] = machine_root + exe[len(user_root):]
+            elif draft.scope == "user" and exe.lower().startswith(machine_root.lower()):
+                target.shortcut["exe"] = user_root + exe[len(machine_root):]
         if old.get("success_codes") and not target.success_codes and target.engine != "portable":
             target.success_codes = list(old["success_codes"])
 
