@@ -1,7 +1,7 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/TXAVL/txa-repo/main/tools/src/txa/schemas/about.schema.json
 txa: 1
 kind: about
-ref: TXAVL.Codex@0.166.0
+ref: TXAVL.Codex@0.178.0
 lang: en-US
 name: OpenAI Codex
 publisher: OpenAI
