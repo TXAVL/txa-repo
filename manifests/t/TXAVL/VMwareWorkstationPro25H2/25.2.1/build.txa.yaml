@@ -6,6 +6,8 @@ platform:
   os: windows
   min_build: 10.0.17763
 scope: machine
+conflicts:
+  - VMware Workstation
 targets:
   - arch: x64
     engine: exe

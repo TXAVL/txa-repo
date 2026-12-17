@@ -239,6 +239,8 @@ _PATTERNS: list[tuple[re.Pattern[str], str]] = [
     (re.compile(r" - approve the UAC prompt"), " - hãy bấm Yes ở hộp thoại UAC"),
     (re.compile(r"finished in ([0-9ms]+)"), r"hoàn tất trong \1"),
     (re.compile(r"exit code (\d+) \((.+?)\)"), r"mã thoát \1 (\2)"),
+    (re.compile(r"(.+?) conflicts with (.+?) installed outside txapm\. Uninstall it first \(Settings > Apps\), then run this command again\."),
+     r"\1 xung đột với \2 được cài ngoài txapm. Hãy gỡ bản đó trước (Settings > Apps) rồi chạy lại lệnh này."),
     (re.compile(r"installer exited with (\d+): (.+?) \(log: (.+?)\)"), r"bộ cài kết thúc với mã lỗi \1: \2 (log: \3)"),
     (re.compile(r"Recorded in the TXA install list"), "Đã lưu vào danh sách cài đặt TXA"),
     (re.compile(r"installed in (.+?) \((.+?)\)$"), r"đã cài đặt trong \1 (\2)"),

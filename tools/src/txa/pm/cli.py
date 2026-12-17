@@ -40,6 +40,18 @@ def _die(message: str) -> int:
     return 1
 
 
+def _outside_conflicts(build: dict) -> list[str]:
+    """Names of installed programs (not managed by txapm) that match the build card's `conflicts` prefixes."""
+    prefixes = [p.lower() for p in build.get("conflicts") or []]
+    if not prefixes:
+        return []
+    try:
+        programs = uninstall.installed_programs()
+    except InstallError:
+        return []  # cannot read the installed-programs list: skip the check rather than block
+    return [p.name for p in programs if any(p.name.lower().startswith(x) for x in prefixes)]
+
+
 def _about(cards: dict, package_id: str = "") -> dict:
     from txa.core import i18n
 
@@ -133,6 +145,12 @@ def _install(src: Source, package_id: str, version: str | None, args, header: st
     if previous and previous["version"] == version and not getattr(args, "force", False) and not download_only:
         console.say(f"✓ {package_id} {version} is already installed (use --force to reinstall)")
         return 0
+    if not previous and not download_only:
+        # Same product installed outside txapm (e.g. another major version): its installer would fail with 1603.
+        outside = _outside_conflicts(build)
+        if outside:
+            return _die(f"{about['name']} conflicts with {outside[0]} installed outside txapm. "
+                        f"Uninstall it first (Settings > Apps), then run this command again.")
 
     # [2] download
     size = target["source"].get("size")
