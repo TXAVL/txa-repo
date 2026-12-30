@@ -48,7 +48,7 @@ jobs:
         if: env.APP_ID != ''
         uses: actions/create-github-app-token@v3
         with:
-          client-id: ${{ secrets.TXA_APP_ID }}  # App ID works too: GitHub takes either as the JWT issuer
+          app-id: ${{ secrets.TXA_APP_ID }}  # App ID works too: GitHub takes either as the JWT issuer
           private-key: ${{ secrets.TXA_APP_PRIVATE_KEY }}
 
       - name: Ask for / accept the agreement
