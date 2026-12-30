@@ -225,11 +225,17 @@ def merge_gate(gh: GitHub, merger: GitHub, repo: str, state_path: Path, report_p
     armed = pr["autoMergeRequest"] is not None
     if gate["eligible"]:
         if not armed:
+            # Finish the numbered gate check before asking GitHub to arm auto-merge.
+            # A check-run still marked in_progress makes the PR "unstable" and GitHub
+            # rejects the mutation even when all 01-15 checks have passed.
+            gate["step16"] = {"status": "PASS", "detail": "auto-merge gate ready - arming squash auto-merge"}
+            _finish(gh, repo, gate, state_path, report_path, run_url)
             try:
                 merger.graphql(_ENABLE_AUTO_MERGE, {"id": pr["id"]})
                 armed = True
             except GitHubError as exc:
-                if "clean status" in str(exc).lower() and decision == "APPROVED":
+                reason_text = str(exc).lower()
+                if ("clean status" in reason_text or "unstable status" in reason_text) and decision == "APPROVED":
                     merger.put(f"repos/{repo}/pulls/{gate['pr']}/merge", json={"merge_method": "squash", "sha": gate["head"]})
                     print(f"STEP 16: PR #{gate['pr']} was already approved and green - squash-merged")
                     gate["step16"] = {"status": "PASS", "detail": "approved by a code owner - squash-merged"}
