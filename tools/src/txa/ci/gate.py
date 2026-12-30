@@ -361,7 +361,12 @@ def lifecycle(gh: GitHub, repo: str, *, pr_number: int | None = None, head_sha: 
     if pr_number is not None:
         prs = [gh.get(f"repos/{repo}/pulls/{pr_number}")]
     else:
-        found = _find_pr(gh, repo, head_sha) if head_sha else None
+        found = None
+        if head_sha:
+            for pr in gh.paginate(f"repos/{repo}/pulls", {"state": "all"}):
+                if pr["head"]["sha"] == head_sha:
+                    found = pr
+                    break
         # a review event does not always carry the PR head, so fall back to refreshing every open PR
         prs = [found] if found else list(gh.paginate(f"repos/{repo}/pulls", {"state": "open"}))
     for pr in prs:
@@ -390,6 +395,10 @@ def backfill(gh: GitHub, repo: str) -> int:
 
 def _refresh(gh: GitHub, repo: str, pr: dict, closed: bool, merged: bool) -> None:
     number = pr["number"]
+    # Do not trust the caller's flags: review and merge events can race, and a review
+    # workflow_run may arrive after the PR is already merged.
+    merged = merged or bool(pr.get("merged_at")) or bool(pr.get("merged"))
+    closed = closed or merged or pr.get("state") == "closed"
     current = {label["name"] for label in pr.get("labels", [])}
     names = {key: _label(key) for key in ("validating", "verified", "fix", "review", "approved", "published", "confirm", "infra", "agree")}
     in_flight = {names[k] for k in ("validating", "fix", "review", "approved", "confirm", "agree")}
